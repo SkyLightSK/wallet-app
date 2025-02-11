@@ -1,0 +1,112 @@
+{
+  "cardData": {
+    "limit": 1500,
+    "balance": 17.30,
+    "available": 1482.70,
+    "dailyPoints": 0,
+    "transactions": [
+      {
+        "id": "1",
+        "type": "Credit",
+        "amount": 14.06,
+        "name": "Apple",
+        "description": "Card Number Used",
+        "date": "2025-02-10",
+        "isPending": true,
+        "authorizedUser": "Diana",
+        "icon": "apple"
+      },
+      {
+        "id": "2",
+        "type": "Payment",
+        "amount": 174.00,
+        "name": "Payment",
+        "description": "From JPMorgan Chase Bank National Association",
+        "date": "2025-02-09",
+        "isPending": false,
+        "icon": "credit-card"
+      },
+      {
+        "id": "3",
+        "type": "Credit",
+        "amount": 3.24,
+        "name": "Apple",
+        "description": "Card Number Used",
+        "date": "2024-03-18",
+        "isPending": false,
+        "authorizedUser": "Diana",
+        "icon": "apple"
+      },
+      {
+        "id": "4",
+        "type": "Payment",
+        "amount": 99.71,
+        "name": "Payment",
+        "description": "From JPMorgan Chase Bank National Association",
+        "date": "2024-03-16",
+        "isPending": false,
+        "icon": "credit-card"
+      },
+      {
+        "id": "5",
+        "type": "Payment",
+        "amount": 73.58,
+        "name": "Payment",
+        "description": "From JPMorgan Chase Bank National Association",
+        "date": "2024-03-11",
+        "isPending": false,
+        "icon": "credit-card"
+      },
+      {
+        "id": "6",
+        "type": "Credit",
+        "amount": 21.61,
+        "name": "IKEA",
+        "description": "Round Rock, TX",
+        "date": "2022-10-01",
+        "isPending": false,
+        "icon": "credit-card"
+      },
+      {
+        "id": "7",
+        "type": "Credit",
+        "amount": 73.58,
+        "name": "Target",
+        "description": "Cedar Park, TX",
+        "date": "2024-03-15",
+        "isPending": false,
+        "icon": "credit-card"
+      },
+      {
+        "id": "8",
+        "type": "Credit",
+        "amount": 45.99,
+        "name": "Apple",
+        "description": "Digital Purchase",
+        "date": "2024-03-14",
+        "isPending": false,
+        "icon": "apple"
+      },
+      {
+        "id": "9",
+        "type": "Credit",
+        "amount": 12.34,
+        "name": "Target",
+        "description": "Cedar Park, TX",
+        "date": "2024-03-13",
+        "isPending": false,
+        "icon": "credit-card"
+      },
+      {
+        "id": "10",
+        "type": "Credit",
+        "amount": 89.99,
+        "name": "Apple",
+        "description": "App Store Purchase",
+        "date": "2024-03-12",
+        "isPending": false,
+        "icon": "apple"
+      }
+    ]
+  }
+} 
