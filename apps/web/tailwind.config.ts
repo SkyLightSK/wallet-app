@@ -1,9 +1,7 @@
-import type { Config } from "tailwindcss";
+import type { Config } from 'tailwindcss';
 
 const config: Config = {
-  content: [
-    "./src/**/*.{js,ts,jsx,tsx,mdx}",
-  ],
+  content: ['./src/**/*.{js,ts,jsx,tsx,mdx}'],
   theme: {
     extend: {
       fontFamily: {
@@ -15,16 +13,16 @@ const config: Config = {
           'Roboto',
           'Helvetica Neue',
           'Arial',
-          'sans-serif'
+          'sans-serif',
         ],
       },
       colors: {
-        background: "var(--background)",
-        foreground: "var(--foreground)",
+        background: 'var(--background)',
+        foreground: 'var(--foreground)',
       },
       borderRadius: {
-        'xl': '12px',
-      }
+        xl: '12px',
+      },
     },
   },
   plugins: [],

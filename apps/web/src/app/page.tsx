@@ -1,41 +1,36 @@
 import { CardBalance } from '@/components/CardBalance';
-import { NoPaymentDue } from '@/components/NoPaymentDue';
 import { DailyPoints } from '@/components/DailyPoints';
+import { NoPaymentDue } from '@/components/NoPaymentDue';
 import { TransactionItem } from '@/components/TransactionItem';
-import walletData from '@/data/wallet-data.json';
-import { CardData } from '@/types';
+import { getCard, getLatestTransactions } from '@/lib/api';
 
-export default function TransactionsList() {
-  const { cardData } = walletData as { cardData: CardData };
-
-  // Sort transactions by date in descending order (newest first)
-  const sortedTransactions = [...cardData.transactions].sort((a, b) => {
-    return new Date(b.date).getTime() - new Date(a.date).getTime();
-  });
+export default async function TransactionsPage() {
+  const [card, transactions] = await Promise.all([getCard(), getLatestTransactions()]);
 
   return (
-    <div className="p-5 space-y-3">
+    <div className="space-y-3 p-5">
       <div className="grid grid-cols-2 gap-3">
         <div className="space-y-3">
-          <CardBalance data={cardData} />
-          <DailyPoints dailyPoints={cardData.dailyPoints} />
+          <CardBalance card={card} />
+          <DailyPoints points={card.dailyPoints} />
         </div>
         <NoPaymentDue />
       </div>
-      
-      <h2 className="text-[17px] font-bold text-gray-900 px-0.5">Latest Transactions</h2>
-      <div className="bg-white rounded-xl shadow-sm !mt-0">
-        {sortedTransactions.map((transaction, index) => (
-          <div key={transaction.id}>
-            <TransactionItem 
-              transaction={transaction} 
-            />
-            {index < sortedTransactions.length - 1 && (
-              <div className="h-[1px] bg-gray-200 mx-4" />
-            )}
-          </div>
-        ))}
-      </div>
+
+      <h2 className="px-0.5 pt-1 text-[17px] font-bold text-gray-900">Latest Transactions</h2>
+      {transactions.items.length === 0 ? (
+        <p className="rounded-xl bg-white p-4 text-sm text-gray-500 shadow-sm">
+          No transactions yet.
+        </p>
+      ) : (
+        <ul className="divide-y divide-gray-200 overflow-hidden rounded-xl bg-white px-4 shadow-sm">
+          {transactions.items.map((tx) => (
+            <li key={tx.id}>
+              <TransactionItem transaction={tx} />
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
-} 
+}

@@ -1,116 +1,55 @@
-'use client';
-
-import { useParams } from 'next/navigation';
 import Link from 'next/link';
+import { notFound } from 'next/navigation';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faChevronLeft } from '@fortawesome/free-solid-svg-icons';
-import walletData from '@/data/wallet-data.json';
+import { DetailRow } from '@/components/DetailRow';
+import { getTransaction } from '@/lib/api';
+import { formatDateTime, formatMoney } from '@/lib/format';
 
-export default function TransactionDetail() {
-  const { id } = useParams();
-  const transaction = walletData.cardData.transactions.find(t => t.id === id);
+export default async function TransactionDetailPage({ params }: PageProps<'/transaction/[id]'>) {
+  const { id } = await params;
+  const transaction = await getTransaction(id);
+  if (!transaction) notFound();
 
-  if (!transaction) return null;
-
-  const DetailItem = ({ 
-    label, 
-    value, 
-    subtitle,
-    isLast = false,
-    inline = false
-  }: { 
-    label: string, 
-    value: React.ReactNode,
-    subtitle?: string,
-    isLast?: boolean,
-    inline?: boolean
-  }) => (
-    <>
-      <div className="py-2 px-4">
-        <div className="flex items-baseline">
-          <div className="font-semibold text-black">{label}</div>
-          {inline ? (
-            <>
-              <div className="ml-1 font-semibold">{value}</div>
-              <div className="ml-auto"></div>
-            </>
-          ) : (
-            !subtitle && <div className="ml-auto text-right">{value}</div>
-          )}
-        </div>
-        {subtitle && (
-          <div>
-            {!inline && <div className="mt-1">{value}</div>}
-            <div className="text-gray-500 text-sm">{subtitle}</div>
-          </div>
-        )}
-      </div>
-      {!isLast && <div className="h-[1px] bg-gray-200 mx-4" />}
-    </>
-  );
+  const amount = `${transaction.type === 'payment' ? '+' : ''}${formatMoney(transaction.amountCents)}`;
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      {/* Header */}
-      <div className="p-4 flex items-center">
-        <Link href="/" className="text-gray-400">
-          <FontAwesomeIcon icon={faChevronLeft} className="w-4 h-4" />
+    <div className="min-h-screen">
+      <header className="flex items-center p-4">
+        <Link href="/" className="text-gray-400" aria-label="Back to transactions">
+          <FontAwesomeIcon icon={faChevronLeft} className="h-4 w-4" />
         </Link>
-      </div>
+      </header>
 
-      {/* Amount */}
       <div className="px-4 pb-8 text-center">
-        <div className="text-[32px] font-medium">
-          {transaction.type === 'Payment' && '+'}${transaction.amount.toFixed(2)}
-        </div>
-        <div className="text-gray-500 text-sm">
-          {transaction.name}
+        <p className="text-[32px] font-medium">{amount}</p>
+        <p className="text-sm text-gray-500">
+          {transaction.merchant}
           <br />
           {transaction.description}
           <br />
-          {new Date(transaction.date).toLocaleString('en-US', {
-            month: 'numeric',
-            day: 'numeric',
-            year: '2-digit',
-            hour: '2-digit',
-            minute: '2-digit',
-            hour12: true
-          }).replace(',', '')}
-        </div>
+          {formatDateTime(new Date(transaction.occurredAt))}
+        </p>
       </div>
 
-      {/* Details */}
       <div className="px-5">
-        <div className="bg-white rounded-xl shadow-sm">
-          <DetailItem 
-            label="Status:"
-            value={transaction.isPending ? 'Pending' : 'Approved'}
-            subtitle={transaction.description}
-            inline={true}
-          />
-          {transaction.authorizedUser && (
-            <DetailItem 
-              label="Authorized User" 
-              value={transaction.authorizedUser} 
-            />
-          )}
-          <DetailItem 
-            label="Type" 
-            value={transaction.type} 
-          />
-          <DetailItem 
-            label="Description" 
-            value={transaction.description} 
-          />
-          <DetailItem 
-            label="Total" 
-            value={<>
-              {transaction.type === 'Payment' && '+'}${transaction.amount.toFixed(2)}
-            </>} 
-            isLast={true}
-          />
+        <div className="rounded-xl bg-white shadow-sm">
+          <div className="px-4 py-2">
+            <p className="font-semibold">
+              Status: {transaction.status === 'pending' ? 'Pending' : 'Approved'}
+            </p>
+            <p className="text-sm text-gray-500">{transaction.description}</p>
+          </div>
+          <dl>
+            {transaction.authorizedUser && (
+              <DetailRow label="Authorized User" value={transaction.authorizedUser} />
+            )}
+            <DetailRow label="Type" value={transaction.type === 'payment' ? 'Payment' : 'Credit'} />
+            <DetailRow label="Description" value={transaction.description} />
+            <DetailRow label="Total" value={amount} />
+          </dl>
         </div>
       </div>
     </div>
   );
-} 
+}

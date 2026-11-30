@@ -1,13 +1,13 @@
-import type { Metadata } from "next";
-import "./globals.css";
-import { config } from '@fortawesome/fontawesome-svg-core'
-import '@fortawesome/fontawesome-svg-core/styles.css'
+import type { Metadata } from 'next';
+import './globals.css';
+import { config } from '@fortawesome/fontawesome-svg-core';
+import '@fortawesome/fontawesome-svg-core/styles.css';
 
-config.autoAddCss = false
+config.autoAddCss = false;
 
 export const metadata: Metadata = {
-  title: "Wallet App",
-  description: "A simple wallet application",
+  title: 'Wallet App',
+  description: 'A simple wallet application',
 };
 
 export default function RootLayout({
@@ -18,10 +18,8 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className="font-sans">
-        <main className="max-w-md mx-auto bg-[#F5F5F5] min-h-screen">
-          {children}
-        </main>
+        <main className="max-w-md mx-auto bg-[#F5F5F5] min-h-screen">{children}</main>
       </body>
     </html>
   );
-} 
+}

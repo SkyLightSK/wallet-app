@@ -1,73 +1,57 @@
-'use client';
-
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { IconProp } from '@fortawesome/fontawesome-svg-core';
-import { faApple } from '@fortawesome/free-brands-svg-icons';
-import { faCreditCard, faChevronRight } from '@fortawesome/free-solid-svg-icons';
-import { Transaction } from '@/types';
-import { formatDate } from '@/utils/points';
 import Link from 'next/link';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faApple } from '@fortawesome/free-brands-svg-icons';
+import { faChevronRight, faCreditCard } from '@fortawesome/free-solid-svg-icons';
+import type { Transaction } from '@wallet/shared';
+import { formatMoney, formatTransactionDate } from '@/lib/format';
 
-const iconMap = {
+const icons = {
   apple: faApple,
-  'credit-card': faCreditCard,
-} as const;
-
-interface TransactionItemProps {
-  transaction: Transaction;
-}
-
-const getCashbackPercent = (transaction: Transaction): string => {
-  if (transaction.type === 'Payment') return '';
-  
-  if (transaction.name === 'Apple') {
-    return '3%';
-  }
-  
-  return '2%';
+  card: faCreditCard,
 };
 
-export function TransactionItem({ transaction }: TransactionItemProps) {
-  const icon = iconMap[transaction.icon as keyof typeof iconMap] || faCreditCard;
-  const formattedDate = formatDate(transaction.date);
-  const cashback = getCashbackPercent(transaction);
+export function TransactionItem({ transaction }: { transaction: Transaction }) {
+  const isPayment = transaction.type === 'payment';
+  const date = formatTransactionDate(new Date(transaction.occurredAt));
 
   return (
-    <Link href={`/transaction/${transaction.id}`}>
-      <div className="flex items-center p-4 hover:bg-gray-50 cursor-pointer">
-        <div className="w-10 h-10 rounded-lg bg-gray-800 flex items-center justify-center mr-4">
-          <FontAwesomeIcon icon={icon} className="text-white" />
+    // -mx-4 lets the hover background reach the edges of the padded list
+    <Link
+      href={`/transaction/${transaction.id}`}
+      className="-mx-4 flex items-center p-4 hover:bg-gray-50"
+    >
+      <div className="mr-4 flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-gray-800">
+        <FontAwesomeIcon icon={icons[transaction.icon]} className="text-white" />
+      </div>
+
+      <div className="flex min-w-0 flex-1 items-start justify-between gap-4">
+        <div className="min-w-0">
+          <h3 className="truncate font-semibold">{transaction.merchant}</h3>
+          <p className="truncate text-sm text-gray-500">
+            {transaction.status === 'pending' && 'Pending - '}
+            {transaction.description}
+          </p>
+          <p className="truncate text-xs text-gray-400">
+            {transaction.authorizedUser && `${transaction.authorizedUser} - `}
+            {date}
+          </p>
         </div>
-        <div className="flex-1 min-w-0">
-          <div className="flex justify-between items-start gap-4">
-            <div className="min-w-0">
-              <h3 className="font-semibold truncate">{transaction.name}</h3>
-              <p className="text-sm text-gray-500 truncate">
-                {transaction.isPending && 'Pending - '}
-                {transaction.description}
-              </p>
-              <p className="text-xs text-gray-400 truncate">
-                {transaction.authorizedUser && `${transaction.authorizedUser} - `}
-                {formattedDate}
-              </p>
-            </div>
-            <div className="flex items-center shrink-0">
-              <div className="flex flex-col items-end mr-2">
-                <div className={`font-semibold ${transaction.type === 'Payment' ? 'text-green-600' : ''}`}>
-                  {transaction.type === 'Payment' ? '+' : ''} 
-                  ${transaction.amount.toFixed(2)}
-                </div>
-                {cashback && (
-                  <div className="text-xs text-gray-400 mt-0.5 font-medium px-1 bg-gray-50 rounded">
-                    {cashback}
-                  </div>
-                )}
-              </div>
-              <FontAwesomeIcon icon={faChevronRight} className="text-gray-300 text-sm" />
-            </div>
+
+        <div className="flex shrink-0 items-center">
+          <div className="mr-2 flex flex-col items-end">
+            <span className={`font-semibold ${isPayment ? 'text-green-600' : ''}`}>
+              {isPayment && '+'}
+              {formatMoney(transaction.amountCents)}
+            </span>
+            {transaction.cashbackPercent !== null && (
+              <span className="mt-0.5 rounded bg-gray-50 px-1 text-xs font-medium text-gray-400">
+                {transaction.cashbackPercent}%
+              </span>
+            )}
           </div>
+          <FontAwesomeIcon icon={faChevronRight} className="text-sm text-gray-300" />
         </div>
       </div>
     </Link>
   );
-} 
+}
