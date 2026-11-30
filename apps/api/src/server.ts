@@ -1,0 +1,20 @@
+import { createApp } from './app.js';
+import { loadConfig } from './config.js';
+import { createPrismaClient } from './db.js';
+
+const config = loadConfig();
+const prisma = createPrismaClient(config.DATABASE_URL);
+const app = createApp({ prisma, now: () => new Date() });
+
+const server = app.listen(config.PORT, () => {
+  console.log(`API listening on http://localhost:${config.PORT}`);
+});
+
+function shutdown() {
+  server.close(() => {
+    void prisma.$disconnect().finally(() => process.exit(0));
+  });
+}
+
+process.on('SIGINT', shutdown);
+process.on('SIGTERM', shutdown);

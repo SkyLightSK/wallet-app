@@ -1,0 +1,43 @@
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  moduleFormat        = "esm"
+  importFileExtension = "js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum TransactionType {
+  PAYMENT
+  CREDIT
+}
+
+enum TransactionStatus {
+  PENDING
+  APPROVED
+}
+
+model Card {
+  id           String        @id @default(cuid())
+  limitCents   Int
+  balanceCents Int
+  createdAt    DateTime      @default(now())
+  transactions Transaction[]
+}
+
+model Transaction {
+  id             String            @id @default(cuid())
+  cardId         String
+  card           Card              @relation(fields: [cardId], references: [id], onDelete: Cascade)
+  type           TransactionType
+  status         TransactionStatus @default(APPROVED)
+  amountCents    Int
+  merchant       String
+  description    String
+  authorizedUser String?
+  occurredAt     DateTime
+
+  @@index([cardId, occurredAt(sort: Desc), id(sort: Desc)])
+}
