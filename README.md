@@ -1,88 +1,90 @@
 # Wallet App
 
-A modern wallet application built with Next.js that displays transaction history and daily points.
+A small card wallet: balance, daily points and the latest transactions, with a details page for each transaction.
 
-## Features
+It started as a front-end only Next.js app reading a mock JSON file. The data and the business rules now live in a Node.js API with a Postgres database, and the Next.js app renders what the API returns.
 
-### Transaction List Page
-![Transaction List Page](./screenshots/transactions.png)
+<p>
+  <img src="screenshots/transactions.png" alt="Transactions list" width="300" />
+  <img src="screenshots/transaction-details.png" alt="Transaction details" width="300" />
+</p>
 
-- Card balance display
-- Daily points calculation based on seasonal rules
-- Transaction history with:
-  - Payment and credit transactions
-  - Authorized user indication
-  - Transaction status (pending/completed)
-  - Dynamic cashback percentage (3% for Apple, 2% for other purchases)
-  - Date formatting (Today, Yesterday, Day of week, or MM/dd/yy)
+## Stack
 
-### Transaction Details Page
-![Transaction Details Page](./screenshots/transaction-details.png)
+- **apps/web**: Next.js 16 (App Router, server components), React 19, TypeScript, Tailwind CSS
+- **apps/api**: Node.js, Express 5, Prisma 7, PostgreSQL, zod
+- **packages/shared**: the API response types, used by both apps
+- Vitest, Testing Library, Supertest, ESLint, Prettier, GitHub Actions, Docker
 
-- Detailed transaction information
-- Status with description
-- Payment method details
-- Transaction amount with payment indicator
-- Authorized user information (when applicable)
+## Running it
 
-## Daily Points Calculation
+With Docker:
 
-Points are calculated based on the current day of the season:
-- First day of season: 2 points
-- Second day of season: 3 points
-- Third day onwards: 
-  - 100% of points from two days ago
-  - Plus 60% of points from previous day
-- Points over 1000 are displayed in "K" format (e.g., 28745 becomes 29K)
-
-## Getting Started
-
-1. Install dependencies:
 ```bash
-npm install
+docker compose up --build
 ```
 
-2. Run the development server:
+The web app is on http://localhost:3000 and the API on http://localhost:4100. If a port is taken, override it with `WEB_PORT`, `API_PORT` or `DB_PORT`.
+
+Without Docker (Node 22.12+), Postgres still runs in a container:
+
 ```bash
+npm install
+docker compose up -d db
+cp apps/api/.env.example apps/api/.env
+npm run db:deploy -w @wallet/api
+npm run db:seed -w @wallet/api
 npm run dev
 ```
 
-3. Open [http://localhost:3000](http://localhost:3000) with your browser
+### Tests
 
-## Tech Stack
+```bash
+npm test
+```
 
-- Next.js 14
-- TypeScript
-- Tailwind CSS
-- FontAwesome Icons
-- date-fns for date formatting
+The API integration tests need the `db` container. They use a separate `wallet_test` database, so they don't touch the data you see in the app.
 
-## Project Structure
+## API
 
-- `/src/app/page.tsx` - Main transactions list
-- `/src/app/transaction/[id]/page.tsx` - Transaction details page
-- `/src/components` - Reusable components
-- `/src/utils` - Helper functions
-- `/src/data` - Mock data
-- `/src/types` - TypeScript definitions
+| Method | Path                                  | Returns                                             |
+| ------ | ------------------------------------- | --------------------------------------------------- |
+| GET    | `/api/card`                           | Balance, available credit and today's points        |
+| GET    | `/api/transactions?limit=10&cursor=…` | Newest first, with a `nextCursor` for the next page |
+| GET    | `/api/transactions/:id`               | One transaction, or 404                             |
+| GET    | `/health`                             | `{ "status": "ok" }` if the database is reachable   |
 
-## Notes
+Errors are JSON: `{ "error": "…" }`. Invalid query parameters return 400 with a `details` list.
 
-- The app uses mock data from `wallet-data.json`
-- All dates and calculations are dynamic
-- Responsive design with mobile-first approach
+## Business rules
 
-## Learn More
+- **Daily points.** Seasons start on Mar 1, Jun 1, Sep 1 and Dec 1. The first day of a season earns 2 points and the second day 3. After that, each day earns 100% of the day before yesterday plus 60% of yesterday.
+- Points over 1000 are shortened, so 28745 becomes 29K. The sequence grows fast and reaches billions by the end of a season, so compact notation is used (775B rather than 774713468K).
+- **Cashback.** 3% on Apple purchases, 2% on other purchases, nothing on payments.
+- **Dates.** Today, Yesterday, the weekday for the last week, otherwise MM/dd/yy.
 
-To learn more about Next.js, take a look at the following resources:
+## Decisions and trade-offs
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- Money is stored as integer cents, so amounts are never rounded through floating point.
+- The transaction list uses cursor pagination ordered by `(occurredAt, id)`. Unlike offset pagination, it doesn't skip or repeat rows when new transactions arrive, and the `id` keeps the order stable when two transactions share a timestamp.
+- Points and cashback are calculated in the API. The rules live in one place and are covered by unit tests.
+- The web app calls the API only from the server, so the API URL is not exposed to the browser and there is no CORS setup.
+- There is one demo card and no authentication. Users and auth would come first in a real version.
+- Dates are formatted on the server, in the server's time zone (UTC in Docker). That's fine for a demo, but real users should see their own time zone.
+- The seed dates transactions relative to the moment it runs, otherwise "Today" and "Yesterday" would never show up.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## What I'd do next
 
-## Deploy on Vercel
+- Users, authentication and more than one card
+- Infinite scroll on the list (the API already supports cursors)
+- Dates in the viewer's time zone
+- An end-to-end test with Playwright
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Project layout
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```
+apps/api           Express API, Prisma schema, migrations, seed
+apps/web           Next.js app
+packages/shared    Types shared between the API and the web app
+docker/            Postgres init script (creates the test database)
+```
