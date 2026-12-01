@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatMoney, formatPoints, formatTransactionDate } from './format';
+import { formatMoney, formatPoints, formatPreviousMonth, formatTransactionDate } from './format';
 
 describe('formatMoney', () => {
   it('formats cents as dollars', () => {
@@ -36,5 +36,16 @@ describe('formatTransactionDate', () => {
     [new Date(2024, 2, 18, 12, 0), '03/18/24'],
   ])('formats %s as %s', (date, expected) => {
     expect(formatTransactionDate(date, now)).toBe(expected);
+  });
+});
+
+describe('formatPreviousMonth', () => {
+  it.each([
+    [new Date(2026, 5, 15, 12, 0), 'May'],
+    [new Date(2027, 0, 10, 12, 0), 'December'],
+    // There is no February 31st, the month must not roll over into March
+    [new Date(2026, 2, 31, 12, 0), 'February'],
+  ])('names the month before %s as %s', (now, expected) => {
+    expect(formatPreviousMonth(now)).toBe(expected);
   });
 });

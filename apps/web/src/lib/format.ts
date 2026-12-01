@@ -1,4 +1,4 @@
-import { differenceInCalendarDays, format } from 'date-fns';
+import { differenceInCalendarDays, format, subMonths } from 'date-fns';
 
 const usd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
 
@@ -28,4 +28,8 @@ export function formatTransactionDate(date: Date, now: Date = new Date()): strin
 
 export function formatDateTime(date: Date): string {
   return format(date, 'M/d/yy h:mm a');
+}
+
+export function formatPreviousMonth(now: Date = new Date()): string {
+  return format(subMonths(now, 1), 'MMMM');
 }
